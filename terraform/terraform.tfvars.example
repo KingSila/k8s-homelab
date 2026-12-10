@@ -1,0 +1,13 @@
+prefix              = "silas-k8s"
+location            = "southafricanorth"
+admin_username      = "azureuser"
+ssh_public_key_path = "~/.ssh/id_rsa.pub"
+
+# Replace with YOUR public IP. Find it with: curl ifconfig.me
+allowed_ssh_cidr = "203.0.113.10/32"
+
+worker_count = 2
+vm_size      = "Standard_B2s"
+
+# Verify this against https://kubernetes.io/releases/ and the current CKA curriculum.
+k8s_version = "1.33"
