@@ -14,5 +14,6 @@ sudo env ETCDCTL_API=3 etcdctl \
   --key=/etc/kubernetes/pki/etcd/server.key \
   snapshot save "${FILE}"
 
-sudo env ETCDCTL_API=3 etcdctl --write-out=table snapshot status "${FILE}"
+# etcdutl (not etcdctl) owns `snapshot status` from etcd 3.6 onward.
+sudo etcdutl --write-out=table snapshot status "${FILE}"
 echo "snapshot saved: ${FILE}"

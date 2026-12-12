@@ -10,4 +10,4 @@ worker_count = 2
 vm_size      = "Standard_B2s"
 
 # Verify this against https://kubernetes.io/releases/ and the current CKA curriculum.
-k8s_version = "1.33"
+k8s_version = "1.37"

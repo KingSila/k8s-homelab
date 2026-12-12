@@ -22,7 +22,7 @@ runcmd:
   - sysctl --system
 
   - apt-get update
-  - DEBIAN_FRONTEND=noninteractive apt-get install -y apt-transport-https ca-certificates curl gnupg jq vim git bash-completion etcd-client
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y apt-transport-https ca-certificates curl gnupg jq vim git bash-completion
 
   # Kubernetes apt repo (version from Terraform's k8s_version variable)
   - install -m 0755 -d /etc/apt/keyrings
@@ -41,5 +41,15 @@ runcmd:
   - DEBIAN_FRONTEND=noninteractive apt-get install -y kubelet kubeadm kubectl
   - apt-mark hold kubelet kubeadm kubectl
   - systemctl enable kubelet
+
+  # etcdctl/etcdutl must match the etcd server kubeadm runs (3.7.0 for k8s 1.37).
+  # Ubuntu's etcd-client is 3.3 and cannot read 3.7 snapshots; etcdutl owns
+  # `snapshot status` and `snapshot restore` in 3.6+.
+  - curl -fsSL -o /tmp/etcd.tar.gz https://github.com/etcd-io/etcd/releases/download/v3.7.0/etcd-v3.7.0-linux-amd64.tar.gz
+  - tar -xzf /tmp/etcd.tar.gz -C /tmp
+  - install -m 0755 /tmp/etcd-v3.7.0-linux-amd64/etcdctl /usr/local/bin/etcdctl
+  - install -m 0755 /tmp/etcd-v3.7.0-linux-amd64/etcdutl /usr/local/bin/etcdutl
+  - rm -rf /tmp/etcd-v3.7.0-linux-amd64 /tmp/etcd.tar.gz
+  - etcdctl version
 
   - echo "bootstrap complete on $(hostname)" > /var/log/node-bootstrap.done

@@ -43,7 +43,7 @@ variable "vm_size" {
 variable "k8s_version" {
   description = "Kubernetes minor version for the pkgs.k8s.io apt repo. Verify against https://kubernetes.io/releases/ and the current CKA curriculum before building."
   type        = string
-  default     = "1.33"
+  default     = "1.37"
 }
 
 variable "tags" {

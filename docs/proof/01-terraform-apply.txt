@@ -1,0 +1,26 @@
+# 01 — Terraform apply
+
+**Date:** 2026-12-12
+**Region:** southafricanorth
+**Result:** `Apply complete! Resources: 17 added, 0 changed, 0 destroyed.`
+
+Trimmed from the real `terraform apply` output. Subscription ID and public IPs are redacted.
+
+```text
+azurerm_virtual_network.vnet: Creation complete after 10s
+azurerm_subnet.nodes: Creation complete after 11s
+azurerm_network_interface.node[0]: Creation complete after 8s
+azurerm_network_interface.node[1]: Creation complete after 6s
+azurerm_network_interface.node[2]: Creation complete after 2s
+azurerm_linux_virtual_machine.node[0]: Creation complete after 49s  # silas-k8s-heug-cp
+azurerm_linux_virtual_machine.node[1]: Creation complete after 50s  # silas-k8s-heug-w1
+azurerm_linux_virtual_machine.node[2]: Creation complete after 50s  # silas-k8s-heug-w2
+
+Apply complete! Resources: 17 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+control_plane_public_ip = "<redacted>"
+resource_group          = "silas-k8s-heug-rg"
+worker_public_ips       = ["<redacted>", "<redacted>"]
+```

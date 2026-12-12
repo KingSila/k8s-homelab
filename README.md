@@ -1,6 +1,8 @@
 # k8s-homelab — a self-managed Kubernetes cluster on Azure
 
-> **Status:** Built — Terraform infra, kubeadm/etcd scripts, docs. Not yet proven — live cluster deploy and `docs/proof/` captures. Nothing in this repo is claimed as running until the proof files exist.
+> **Status:** Deployed and proven through bootstrap on 2026-12-12 — 3 `Ready` nodes on v1.37.4, proofs 01–03 in
+> [`docs/proof/`](docs/proof/). Ops drills (etcd restore, upgrade, RBAC, NetworkPolicy, storage, break/fix) are
+> still open. Nothing is claimed until its proof file exists.
 
 A three-node Kubernetes cluster on Azure, provisioned with Terraform and bootstrapped with kubeadm.
 The point is not "I ran `kubeadm init` once". The point is the operational muscle a CKA and a

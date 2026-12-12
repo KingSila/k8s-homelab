@@ -4,15 +4,16 @@ Keep this honest and specific. Employers read it to see how you think when somet
 
 ## Environment
 
-- Terraform: `terraform version`
-- Azure region: `southafricanorth`
-- Kubernetes: `kubectl version --short`
+- Terraform: 1.17.3 (windows_amd64)
+- Azure region: `southafricanorth` (Visual Studio Professional subscription)
+- Kubernetes: v1.37.4, containerd 2.2.1
 - CNI: Flannel
+- etcd tooling: etcdctl/etcdutl 3.7.0 (matches the 3.7 server; Ubuntu's 3.3 client cannot read these snapshots)
 
 ## Checklist (tick only when you can do it without a tutorial; docs allowed)
 
-- [ ] Bootstrap with kubeadm; join workers; install CNI
-- [ ] Create a fresh join token (`kubeadm token create --print-join-command`)
+- [x] Bootstrap with kubeadm; join workers; install CNI
+- [x] Create a fresh join token (`kubeadm token create --print-join-command`)
 - [ ] Provision and destroy the 3-VM lab with Terraform
 - [ ] Back up etcd to a file
 - [ ] Restore etcd from snapshot and point the cluster at it
@@ -32,9 +33,9 @@ Keep this honest and specific. Employers read it to see how you think when somet
 
 ## Session notes
 
-### YYYY-MM-DD
-- **Did:**
-- **Broke:**
-- **Fixed:**
-- **Learned:**
-- **Next:**
+### 2026-12-12
+- **Did:** Terraform apply (17 resources, 3 VMs), kubeadm init on v1.37.4, joined both workers, Flannel CNI up. All three nodes `Ready`; every system pod `Running`. Captured proofs 01–03.
+- **Broke:** Nothing in the cluster. Two things bit before the build: (1) `az login` looped on `AADSTS50076` because the browser kept reusing an SSO session without an MFA claim; (2) Ubuntu's `etcd-client` is 3.3.25 while k8s 1.37 ships etcd 3.7, so the snapshot scripts would have failed at the first drill.
+- **Fixed:** Logged in from a clean CLI profile/InPrivate window so MFA was actually completed. Cloud-init now installs etcdctl/etcdutl 3.7.0; backup uses `etcdctl snapshot save`, status/restore use `etcdutl`.
+- **Learned:** Conditional Access can make device-code and normal browser login fail differently. Match your etcd tooling to the server version, and check which subcommands moved between `etcdctl` and `etcdutl` in 3.6+.
+- **Next:** etcd backup/restore (04/05), RBAC (07), NetworkPolicy (08), storage (09), break/fix (10). Upgrade (06) once 1.38 is available; then `terraform destroy`.

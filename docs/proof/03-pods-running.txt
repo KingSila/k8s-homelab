@@ -1,0 +1,20 @@
+# 03 — System pods running
+
+**Date:** 2026-12-12
+**Command:** `kubectl get pods -A -o wide`
+
+```text
+NAMESPACE      NAME                                        READY   STATUS    RESTARTS   AGE   IP           NODE
+kube-flannel   kube-flannel-ds-9vxx9                       1/1     Running   0          35s   10.10.1.5    silas-k8s-heug-w1
+kube-flannel   kube-flannel-ds-v9dp7                       1/1     Running   0          34s   10.10.1.4    silas-k8s-heug-w2
+kube-flannel   kube-flannel-ds-xm8kw                       1/1     Running   0          62s   10.10.1.6    silas-k8s-heug-cp
+kube-system    coredns-559f6c778d-jcnvv                    1/1     Running   0          62s   10.244.0.3   silas-k8s-heug-cp
+kube-system    coredns-559f6c778d-khsqp                    1/1     Running   0          62s   10.244.0.2   silas-k8s-heug-cp
+kube-system    etcd-silas-k8s-heug-cp                      1/1     Running   0          68s   10.10.1.6    silas-k8s-heug-cp
+kube-system    kube-apiserver-silas-k8s-heug-cp            1/1     Running   0          68s   10.10.1.6    silas-k8s-heug-cp
+kube-system    kube-controller-manager-silas-k8s-heug-cp   1/1     Running   0          68s   10.10.1.6    silas-k8s-heug-cp
+kube-system    kube-proxy-4bhkq                            1/1     Running   0          34s   10.10.1.4    silas-k8s-heug-w2
+kube-system    kube-proxy-4n27r                            1/1     Running   0          35s   10.10.1.5    silas-k8s-heug-w1
+kube-system    kube-proxy-lg2xd                            1/1     Running   0          62s   10.10.1.6    silas-k8s-heug-cp
+kube-system    kube-scheduler-silas-k8s-heug-cp            1/1     Running   0          68s   10.10.1.6    silas-k8s-heug-cp
+```

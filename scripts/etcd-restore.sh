@@ -13,7 +13,7 @@ sudo mv /etc/kubernetes/manifests /etc/kubernetes/manifests.bak
 
 echo ">>> restoring snapshot into ${RESTORE_DIR}"
 sudo rm -rf "${RESTORE_DIR}"
-sudo env ETCDCTL_API=3 etcdctl snapshot restore "${SNAPSHOT}" \
+sudo etcdutl snapshot restore "${SNAPSHOT}" \
   --data-dir="${RESTORE_DIR}" \
   --initial-cluster="$(hostname)=https://127.0.0.1:2380" \
   --initial-advertise-peer-urls="https://127.0.0.1:2380" \

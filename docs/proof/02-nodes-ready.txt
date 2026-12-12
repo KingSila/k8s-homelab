@@ -1,0 +1,11 @@
+# 02 — Nodes Ready
+
+**Date:** 2026-12-12
+**Command:** `kubectl get nodes -o wide`
+
+```text
+NAME                STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION             CONTAINER-RUNTIME
+silas-k8s-heug-cp   Ready    control-plane   71s   v1.37.4   10.10.1.6     <none>        Ubuntu 22.04.5 LTS   6.8.0-1074-azure (amd64)   containerd://2.2.1
+silas-k8s-heug-w1   Ready    <none>          35s   v1.37.4   10.10.1.5     <none>        Ubuntu 22.04.5 LTS   6.8.0-1074-azure (amd64)   containerd://2.2.1
+silas-k8s-heug-w2   Ready    <none>          34s   v1.37.4   10.10.1.4     <none>        Ubuntu 22.04.5 LTS   6.8.0-1074-azure (amd64)   containerd://2.2.1
+```
