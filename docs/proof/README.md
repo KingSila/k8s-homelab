@@ -9,8 +9,8 @@ you do not want public, or kubeconfigs.
 - [x] `01-terraform-apply.txt` — trimmed `terraform apply` output showing 3 VMs created.
 - [x] `02-nodes-ready.txt` — `kubectl get nodes -o wide` showing 3 `Ready` nodes.
 - [x] `03-pods-running.txt` — `kubectl get pods -A` (kube-system healthy).
-- [ ] `04-etcd-backup.txt` — `etcdctl snapshot save` + `snapshot status` output.
-- [ ] `05-etcd-restore.txt` — restore output and the cluster healthy afterwards.
+- [x] `04-etcd-backup.txt` — `etcdctl snapshot save` + `etcdutl snapshot status` output.
+- [x] `05-etcd-restore.txt` — restore output and the cluster healthy afterwards.
 - [ ] `06-drain-upgrade.txt` — `kubectl drain`, `kubeadm upgrade`, `kubectl uncordon`.
 - [ ] `07-rbac.txt` — Role/RoleBinding and `kubectl auth can-i` result.
 - [ ] `08-networkpolicy.txt` — default-deny + allow rule, with a blocked and an allowed request.

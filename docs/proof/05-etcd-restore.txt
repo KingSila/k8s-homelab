@@ -1,0 +1,54 @@
+# 05 — etcd restore (marker object survives)
+
+**Date:** 2026-12-12
+**Goal:** prove a snapshot restore, not just that `etcdctl snapshot save` exits 0.
+
+Method:
+
+1. Create `default/etcd-restore-proof` (2 keys, created `2026-12-12T10:06:30Z`).
+2. Snapshot to `/var/backups/etcd/etcd-20261212-100630.db`.
+3. Delete the ConfigMap and confirm it is gone (`NotFound`).
+4. `sudo bash scripts/etcd-restore.sh <snapshot>`.
+5. The restored object must exist again and the cluster must be healthy.
+
+Truncated restore output:
+
+```text
+>>> stopping static control-plane pods (moving manifests aside)
+>>> restoring snapshot into /var/lib/etcd-restore
+... restoring snapshot  {"path": ".../etcd-20261212-100630.db", "data-dir": "/var/lib/etcd-restore" ...}
+... restored snapshot   {"path": ".../etcd-20261212-100630.db", "data-dir": "/var/lib/etcd-restore" ...}
+>>> pointing the etcd static pod at the restored data dir
+>>> restoring static pod manifests
+```
+
+Verification after the etcd pod restarted:
+
+```text
+$ sudo grep -n "data-dir" /etc/kubernetes/manifests/etcd.yaml
+18:    - --data-dir=/var/lib/etcd-restore
+
+$ kubectl get configmap etcd-restore-proof -n default
+NAME                 DATA   AGE
+etcd-restore-proof   2      112s
+$ kubectl get configmap etcd-restore-proof -n default -o jsonpath='{.data.created} | {.data.value}'
+2026-12-12T10:06:30Z | this ConfigMap must survive an etcd restore
+
+$ kubectl get nodes
+NAME                STATUS   ROLES           AGE     VERSION
+silas-k8s-heug-cp   Ready    control-plane   5m53s   v1.37.4
+silas-k8s-heug-w1   Ready    <none>          5m17s   v1.37.4
+silas-k8s-heug-w2   Ready    <none>          5m16s   v1.37.4
+
+$ kubectl -n kube-system get pods -l component=etcd
+NAME                     READY   STATUS    RESTARTS   AGE
+etcd-silas-k8s-heug-cp   1/1     Running   0          17s
+```
+
+All system pods returned to `Running`; `kube-controller-manager` and `kube-scheduler` each restarted once
+(they lost leader election when etcd went away) and elected a new leader.
+
+**Gotcha worth remembering:** the first check ran ~10s after the script returned and reported the ConfigMap
+as `NotFound`. The old etcd mirror pod was still `Terminating`; the API was being served by the old process.
+After the static pod came back on `/var/lib/etcd-restore`, the restored object appeared. Verify the etcd pod
+is actually `Running` with the new data dir before trusting a restore.

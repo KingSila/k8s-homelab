@@ -1,0 +1,19 @@
+# 04 — etcd backup
+
+**Date:** 2026-12-12
+**Command:** `sudo bash scripts/etcd-backup.sh`
+**Server / client:** etcd 3.7.0 (etcdctl + etcdutl 3.7.0, matching the kubeadm static pod)
+
+```text
+Snapshot saved at /var/backups/etcd/etcd-20261212-100850.db
+Server version 3.7.0
+┌──────────┬──────────┬────────────┬────────────┬─────────┐
+│   HASH   │ REVISION │ TOTAL KEYS │ TOTAL SIZE │ VERSION │
+├──────────┼──────────┼────────────┼────────────┼─────────┤
+│ 9bc0b3e3 │     1088 │        441 │     2.1 MB │   3.7.0 │
+└──────────┴──────────┴────────────┴────────────┴─────────┘
+snapshot saved: /var/backups/etcd/etcd-20261212-100850.db
+```
+
+`etcdctl snapshot save` talks to the live member over the etcd client certs; `etcdutl snapshot status` verifies the file.
+Both tools are 3.7.0 because Ubuntu's packaged `etcd-client` is 3.3 and cannot read a 3.7 snapshot.

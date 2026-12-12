@@ -7,7 +7,7 @@ OUT_DIR="${1:-/var/backups/etcd}"
 mkdir -p "${OUT_DIR}"
 FILE="${OUT_DIR}/etcd-$(date +%Y%m%d-%H%M%S).db"
 
-sudo env ETCDCTL_API=3 etcdctl \
+sudo etcdctl \
   --endpoints=https://127.0.0.1:2379 \
   --cacert=/etc/kubernetes/pki/etcd/ca.crt \
   --cert=/etc/kubernetes/pki/etcd/server.crt \
