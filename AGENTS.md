@@ -34,7 +34,7 @@ the README status without an artifact from a real run. Every proof names the clu
 - **Proven:** 01–03 (terraform apply, nodes Ready, pods Running), 04–05 (etcd backup + restore with marker ConfigMap surviving), 07 (RBAC Role/RoleBinding, `auth can-i` = yes/no/no).
 - **Done hands-on, no proof file yet:** full rebuild driven by Silas on 2026-12-12 (`silas-k8s-ruji-*`), all 3 nodes Ready v1.37.4. Cluster destroyed the same day (17/17 resources, RG confirmed gone, state empty).
 - **Next:** 09 storage (PV/PVC mounted in a pod), then 10 break/fix — both CNI-independent, runnable on Flannel. Rebuild takes ~10 minutes.
-- **Next session also:** review the latest JobAgent report with Silas (`C:\agentfolders\DevOps\reports\jobagent_2026-12-10.json` — 11 roles, top: Collectly 74, vCluster Labs 69, Netsurit 62) and decide what to apply for. Last JobAgent artefact is dated 2026-12-10; nothing newer exists.
+- **Next session also:** review the fresh JobAgent report with Silas (`C:\agentfolders\DevOps\reports\jobagent_2026-12-12.json` + PDF). Result was thin: **no apply-now roles**, 3 bench — vCluster Labs 68 (EMEA, EUR 60–125k, 8 days old, Go gap), Collectly 66 (GMT-7…+4, $85–108k, GCP/Ansible gap), Netsurit 62 (SA, R110–120k/month, stale posting). Decide: apply anyway with tailored CV, or widen criteria. Prior reports 12-06…12-10 remain for comparison.
 - **Blocked:** 06 upgrade until Kubernetes 1.38 ships (~Dec 16, 2026). Lab is on 1.37.4 = current CKA version.
 - **Flannel caveat:** Flannel does **not** enforce NetworkPolicy. Proof 08 must come from a Calico (or Calico-policy-only) rebuild, otherwise the result is fake.
 - Repo commits: `1e3adfe` deploy, `a52ed8c` proofs 04–05, `d4e6528` destroy.
