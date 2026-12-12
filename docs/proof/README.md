@@ -12,7 +12,7 @@ you do not want public, or kubeconfigs.
 - [x] `04-etcd-backup.txt` — `etcdctl snapshot save` + `etcdutl snapshot status` output.
 - [x] `05-etcd-restore.txt` — restore output and the cluster healthy afterwards.
 - [ ] `06-drain-upgrade.txt` — `kubectl drain`, `kubeadm upgrade`, `kubectl uncordon`.
-- [ ] `07-rbac.txt` — Role/RoleBinding and `kubectl auth can-i` result.
+- [x] `07-rbac.txt` — Role/RoleBinding and `kubectl auth can-i` result.
 - [ ] `08-networkpolicy.txt` — default-deny + allow rule, with a blocked and an allowed request.
 - [ ] `09-storage.txt` — PV/PVC bound and mounted into a pod.
 - [ ] `10-breakfix.md` — one real break/fix: symptom, diagnosis, fix, prevention.

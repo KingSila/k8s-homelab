@@ -19,7 +19,7 @@ Keep this honest and specific. Employers read it to see how you think when somet
 - [x] Restore etcd from snapshot and point the cluster at it
 - [ ] Upgrade control plane and workers by one minor version
 - [ ] Drain, cordon and uncordon a node
-- [ ] Create a Role + RoleBinding; verify with `kubectl auth can-i`
+- [x] Create a Role + RoleBinding; verify with `kubectl auth can-i`
 - [ ] Write a default-deny NetworkPolicy plus one allow rule
 - [ ] Create a PV, PVC and StorageClass; mount into a pod
 - [ ] Install and upgrade a Helm release; build a Kustomize overlay
@@ -39,3 +39,11 @@ Keep this honest and specific. Employers read it to see how you think when somet
 - **Fixed:** Logged in from a clean CLI profile/InPrivate window so MFA was actually completed. Cloud-init now installs etcdctl/etcdutl 3.7.0; backup uses `etcdctl snapshot save`, status/restore use `etcdutl`.
 - **Learned:** Conditional Access can make device-code and normal browser login fail differently. Match your etcd tooling to the server version, and check which subcommands moved between `etcdctl` and `etcdutl` in 3.6+. After a restore, wait for the etcd static pod to actually be `Running` on the restored data dir — the API can answer from the old process for ~10s and make a good restore look broken.
 - **Next:** Rebuild, then RBAC (07), NetworkPolicy (08), storage (09), break/fix (10). Upgrade (06) once 1.38 is available. Rebuild with `terraform apply`, bootstrap in ~6 minutes.
+
+### 2026-12-12 (session 2) — solo rebuild + RBAC
+
+- **Did:** Rebuilt the whole lab from a clean state without following command history: `terraform apply`, `scripts/kubeadm-init.sh`, join both workers. 3/3 `Ready` on v1.37.4. Then the RBAC drill: `rbac-drill` namespace, `trainee` ServiceAccount, `pod-reader` Role (get/list/watch pods), RoleBinding, verified `auth can-i` = `yes, no, no`. Proof 07.
+- **Broke:** Two failures of my own making. (1) Created the Role in `default` by forgetting `-n`, then got `NotFound` when reading it back from `rbac-drill`. (2) Wrote the RoleBinding subject as `<name>:<namespace>` instead of `<namespace>:<name>` — twice. The API accepted both bindings and granted nothing, which looked identical to "RBAC doesn't work".
+- **Fixed:** Deleted and recreated the binding with `--serviceaccount=rbac-drill:trainee`, anchored to the impersonation string `system:serviceaccount:<namespace>:<name>`. Verified `subjects.name` before re-running `auth can-i`.
+- **Learned:** A RoleBinding is not validated against existing ServiceAccounts, so a wrong subject fails silently with `Forbidden`. A Role with no binding does nothing. Scope is the whole game: a namespaced Role only authorises its own namespace, and a `ClusterRole` is not cluster-wide access unless you bind it with a `ClusterRoleBinding`.
+- **Next:** PV/PVC (09), break/fix (10). NetworkPolicy (08) needs a Calico rebuild — Flannel does not enforce policy.

@@ -1,0 +1,97 @@
+# 07 — RBAC: Role + RoleBinding scoped to one namespace
+
+**Date:** 2026-12-12
+**Cluster:** `silas-k8s-ruji-*` (kubeadm, v1.37.4)
+**Goal:** prove an identity can do exactly one thing, in exactly one namespace — and prove what it cannot do.
+
+Identity: `system:serviceaccount:rbac-drill:trainee`
+
+## Baseline: ServiceAccount with no grant
+
+Created the namespace and the ServiceAccount, then asked the API before binding anything:
+
+```text
+$ kubectl create namespace rbac-drill
+namespace/rbac-drill created
+$ kubectl create serviceaccount trainee -n rbac-drill
+serviceaccount/trainee created
+
+$ kubectl auth can-i list pods   -n rbac-drill --as=system:serviceaccount:rbac-drill:trainee
+no
+$ kubectl auth can-i delete pods -n rbac-drill --as=system:serviceaccount:rbac-drill:trainee
+no
+$ kubectl auth can-i list pods   -n default    --as=system:serviceaccount:rbac-drill:trainee
+no
+```
+
+Default deny: an identity with no Role and no binding can do nothing. Note `default` also exists as a
+ServiceAccount in every namespace — the two are unrelated.
+
+## Role
+
+```bash
+kubectl create role pod-reader --verb=get,list,watch --resource=pods -n rbac-drill
+```
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: rbac-drill
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+  - watch
+```
+
+`apiGroups: [""]` is the core group (everything `kubectl api-resources` lists with a blank APIVERSION).
+A Role with no RoleBinding is inert — the first attempt was accidentally created in `default` and granted nothing.
+
+## RoleBinding
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: example-binding
+  namespace: rbac-drill
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-reader
+subjects:
+- kind: ServiceAccount
+  name: trainee
+  namespace: rbac-drill
+```
+
+## Verification
+
+```text
+$ kubectl auth can-i list pods   -n rbac-drill --as=system:serviceaccount:rbac-drill:trainee
+yes
+$ kubectl auth can-i delete pods -n rbac-drill --as=system:serviceaccount:rbac-drill:trainee
+no
+$ kubectl auth can-i list pods   -n default    --as=system:serviceaccount:rbac-drill:trainee
+no
+```
+
+`yes, no, no` is the point: the grant works, the boundary holds. RBAC is purely additive — there are no
+deny rules, so "no" exists only because nothing granted it.
+
+## Mistakes worth keeping
+
+1. **Binding subject inverted twice.** `kubectl create rolebinding --serviceaccount=<namespace>:<name>`
+   takes namespace *first*. `rbac-drill:rbac-drill` and `trainee:rbac-drill` both created bindings the API
+   accepted, both granted nothing. A RoleBinding is not validated against existing ServiceAccounts, so a
+   typo fails silently at request time with `Forbidden` and no hint about which field is wrong.
+   Anchored it to the impersonation string: `system:serviceaccount:rbac-drill:trainee`.
+2. **`-n` is not optional.** `kubectl create role ...` with no `-n` wrote the Role to the context's default
+   namespace; the follow-up `get -n rbac-drill` returned `NotFound`. Same trap with `kubectl delete rolebinding`.
+3. **`kubectl get rb` does not exist.** Discovery is `kubectl api-resources | grep -i role`.

@@ -31,9 +31,9 @@ the README status without an artifact from a real run. Every proof names the clu
 
 ## Current state (update this block at the end of each session)
 
-- **Proven:** 01–03 (terraform apply, nodes Ready, pods Running), 04–05 (etcd backup + restore with marker ConfigMap surviving).
+- **Proven:** 01–03 (terraform apply, nodes Ready, pods Running), 04–05 (etcd backup + restore with marker ConfigMap surviving), 07 (RBAC Role/RoleBinding, `auth can-i` = yes/no/no).
 - **Done hands-on, no proof file yet:** full rebuild driven by Silas on 2026-12-12 (`silas-k8s-ruji-*`), all 3 nodes Ready v1.37.4.
-- **Next:** 07 RBAC, then 09 storage, then 10 break/fix — all CNI-independent, runnable on Flannel.
+- **Next:** 09 storage (PV/PVC mounted in a pod), then 10 break/fix — both CNI-independent, runnable on Flannel.
 - **Blocked:** 06 upgrade until Kubernetes 1.38 ships (~Dec 16, 2026). Lab is on 1.37.4 = current CKA version.
 - **Flannel caveat:** Flannel does **not** enforce NetworkPolicy. Proof 08 must come from a Calico (or Calico-policy-only) rebuild, otherwise the result is fake.
 - Repo commits: `1e3adfe` deploy, `a52ed8c` proofs 04–05, `d4e6528` destroy.
