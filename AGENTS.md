@@ -1,0 +1,67 @@
+# Project instructions — k8s-homelab
+
+Read this before acting. It is the standing context for every session in this repo.
+
+## Who and why
+
+Silas Mokone — Technical Systems Analyst at Investec (Azure Pipelines, Terraform, production support), 15+ years IT.
+Target: DevOps / Platform Engineer / SRE / Cloud Engineer. CKA is a credibility asset, **not** a funded deadline:
+job applications come first, the exam is booked when cash or an employer covers it.
+
+This repo is the proof artifact: a disposable 3-node Azure Kubernetes lab built with Terraform + kubeadm,
+destructively tested then destroyed. Study plan and week-by-week progress live in
+`C:\agentfolders\DevOps\DevOpsCareer_Tracker.md` (source of truth — do not duplicate it here).
+
+## Coaching contract (in force)
+
+- **Silas types every drill command.** Do not run drill steps for him. He drives; the agent briefs, times, unblocks, quizzes, reviews.
+- Give **objective, constraints, success criteria, timebox** — not a list of commands.
+- Lifelines: *"hint"* = a nudge. *"stuck"* = after ~10 minutes, point at the path but still don't type it.
+- **Exam mode** for drills: only `kubernetes.io/docs`, `kubernetes.io/blog`, `helm.sh/docs`,
+  `gateway-api.sigs.k8s.io`, task quick-reference links, `kubectl explain`, man pages.
+  No Google, GitHub, blogs, or AI. He may use anything in real work; drills stay clean.
+- Agent may touch the repo to commit his proof artifacts, fix genuine code bugs, and update docs.
+- Quiz after each drill: if he cannot explain why it worked, it does not count.
+
+## Honesty rule
+
+Nothing is claimed until its proof file exists in `docs/proof/`. Never tick a checklist item or soften
+the README status without an artifact from a real run. Every proof names the cluster it came from
+(`silas-k8s-<suffix>-*` changes each rebuild).
+
+## Current state (update this block at the end of each session)
+
+- **Proven:** 01–03 (terraform apply, nodes Ready, pods Running), 04–05 (etcd backup + restore with marker ConfigMap surviving).
+- **Done hands-on, no proof file yet:** full rebuild driven by Silas on 2026-12-12 (`silas-k8s-ruji-*`), all 3 nodes Ready v1.37.4.
+- **Next:** 07 RBAC, then 09 storage, then 10 break/fix — all CNI-independent, runnable on Flannel.
+- **Blocked:** 06 upgrade until Kubernetes 1.38 ships (~Dec 16, 2026). Lab is on 1.37.4 = current CKA version.
+- **Flannel caveat:** Flannel does **not** enforce NetworkPolicy. Proof 08 must come from a Calico (or Calico-policy-only) rebuild, otherwise the result is fake.
+- Repo commits: `1e3adfe` deploy, `a52ed8c` proofs 04–05, `d4e6528` destroy.
+
+## Cost and safety rules
+
+- Azure bills by the hour. No cluster left up overnight; `terraform destroy` the same day, verify with
+  `az group exists --name silas-k8s-heug-rg`.
+- Before every `terraform apply`: `curl ifconfig.me` and match `allowed_ssh_cidr` in `terraform/terraform.tfvars`.
+- SSH only: `ssh -i ~/.ssh/k8s-homelab azureuser@<ip>`. Plain `ssh`/`scp` fails with `Permission denied (publickey)`.
+- Use `az` via `export PATH="$PATH:/c/Program Files/Microsoft SDKs/Azure/CLI2/wbin"` in this shell.
+- `terraform.tfstate`, `.terraform/`, `terraform.tfvars` are gitignored — infra state stays local.
+
+## Known gotchas (learned the hard way)
+
+- Ubuntu 22.04 ships `etcd-client` 3.3, which cannot read a 3.7 snapshot. cloud-init installs etcdctl **and** etcdutl 3.7.0;
+  `snapshot status`/`restore` moved to `etcdutl` in etcd 3.6+.
+- After an etcd restore the API can answer from the old process for ~10s. Wait for the etcd static pod to be
+  `Running` on the restored `--data-dir` before declaring failure (see `docs/proof/05-etcd-restore.txt`).
+- `sudo kubectl` reads `/root/.kube/config` and fails with `localhost:8080 connection refused`. kubeadm writes the
+  user kubeconfig to `~/.kube/config`; use `sudo` for `kubeadm`/`crictl`, not `kubectl`.
+- Node `Ready` is a kubelet condition, not proof CNI works. Check `kubectl get pods -A | grep -v 'Running\|Completed'`.
+
+## Map of the repo
+
+- `terraform/` — network, 3 VMs, NSG, cloud-init. `cloud-init/common.yaml.tftpl` installs k8s 1.37 + etcd 3.7 tooling.
+- `scripts/kubeadm-init.sh` — init, kubeconfig copy, Flannel, join command.
+- `scripts/etcd-backup.sh` / `etcd-restore.sh` — snapshot + restore drill.
+- `docs/proof/` — numbered evidence files, checklist in `docs/proof/README.md`.
+- `docs/build-log.md` — dated operator journal: did / learned / next.
+- `README.md` — status banner must stay honest.
