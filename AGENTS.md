@@ -31,16 +31,17 @@ the README status without an artifact from a real run. Every proof names the clu
 
 ## Current state (update this block at the end of each session)
 
-- **Proven:** 01–03 (terraform apply, nodes Ready, pods Running), 04–05 (etcd backup + restore with marker ConfigMap surviving), 07 (RBAC Role/RoleBinding, `auth can-i` = yes/no/no).
+- **Proven:** 01–03 (terraform apply, nodes Ready, pods Running), 04–05 (etcd backup + restore with marker ConfigMap surviving), 07 (RBAC Role/RoleBinding, `auth can-i` = yes/no/no), 09 (PV/PVC Bound, data persisted across pod delete/recreate on `silas-k8s-fz8k`, hostPath node-pinned; caveats in proof).
 - **Done hands-on, no proof file yet:** full rebuild driven by Silas on 2026-12-12 (`silas-k8s-ruji-*`), all 3 nodes Ready v1.37.4. Cluster destroyed the same day (17/17 resources, RG confirmed gone, state empty).
-- **Next:** 09 storage (PV/PVC mounted in a pod), then 10 break/fix — both CNI-independent, runnable on Flannel. Rebuild takes ~10 minutes.
+- **Latest drill (2026-12-18):** 09 storage completed on `silas-k8s-fz8k` (v1.37.4, Flannel). Proof committed (`37db354`). Cluster destroyed same day: `terraform destroy` 17/17 destroyed, `az group exists --name silas-k8s-fz8k-rg` = `false`.
+- **Next:** 10 break/fix (CNI-independent, runnable on Flannel). Rebuild takes ~10 minutes. Capture symptom/diagnosis/fix/prevention in `docs/proof/10-breakfix.md`, then destroy same day.
 - **Next session also:** review the fresh JobAgent report with Silas (`C:\agentfolders\DevOps\reports\jobagent_2026-12-12.json` + PDF). Result was thin: **no apply-now roles**, 3 bench — vCluster Labs 68 (EMEA, EUR 60–125k, 8 days old, Go gap), Collectly 66 (GMT-7…+4, $85–108k, GCP/Ansible gap), Netsurit 62 (SA, R110–120k/month, stale posting). **Filter hard: permanent/EOR or SA permanent only** (gate 0 in `JobAgent.md`); vCluster and Collectly are direct contracts, so they are not resignable offers as they stand.
 - **Financial constraint (hard):** sole income, two children in school, bond, car, no runway, medical aid via employer. No resignation except into permanent employment. Freelance gigs = buffer-building side income only.
 - **Pipeline as of 2026-12-12 (Gmail reconciled):** only 3 live applications — Alignerr, SecuritEase, Jibble, all silent. BVNK rejected 12-08, **RELX rejected 12-10** (applied 10-10, 61-day tail), TELUS gig declined 12-10. No interviews pending. Tracker: `C:\agentfolders\DevOps\applications\Applications_Tracker.md`.
 - **Deferred (2026-12-12):** keep a single `jobagent`; do not split into jobs/upskilling agents. Cleanup owed: merge `JobAgent_Run.md` into `JobAgent.md`, trim the agent prompt to role + output contract, then add skills for repeated procedures (`cv-tailor`, `job-scan`, `proof-capture`).
 - **Blocked:** 06 upgrade until Kubernetes 1.38 ships (~Dec 16, 2026). Lab is on 1.37.4 = current CKA version.
 - **Flannel caveat:** Flannel does **not** enforce NetworkPolicy. Proof 08 must come from a Calico (or Calico-policy-only) rebuild, otherwise the result is fake.
-- Repo commits: `1e3adfe` deploy, `a52ed8c` proofs 04–05, `d4e6528` destroy.
+- Repo commits: `1e3adfe` deploy, `a52ed8c` proofs 04–05, `d4e6528` destroy, `37db354` proof 09 storage.
 
 ## Cost and safety rules
 
