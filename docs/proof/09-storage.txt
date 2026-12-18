@@ -1,0 +1,66 @@
+# 09 - PV/PVC storage persistence (hostPath)
+# Date: 2026-12-18
+# Cluster: silas-k8s-fz8k (3-node kubeadm on Azure, v1.37.4, Flannel)
+# Operator: Silas (commands run manually). Evidence captured from session transcript.
+
+## Objective
+Prove a PVC-backed hostPath volume preserves data across pod deletion/recreation.
+
+## Resources (as created)
+- Namespace: storage-lab
+- PV: data-pv (1Gi, RWO, Retain, hostPath /mnt/data, storageClassName: manual)
+- PVC: data-pvc (500Mi request, storageClassName: manual)
+- Pod: storage-test (nginx:alpine), mount claim data-pvc at /usr/share/nginx/html
+- Scheduling constraint used: nodeSelector storage=local (label placed on silas-k8s-fz8k-cp)
+
+## Key issue encountered (scheduling)
+Initial pod stayed Pending:
+  Warning FailedScheduling: 0/3 nodes are available: 1 node(s) had untolerated taint(s),
+  2 node(s) didn't match Pod's node affinity/selector.
+Cause: nodeSelector matched only control plane (storage=local) but control plane had
+  taint node-role.kubernetes.io/control-plane:NoSchedule.
+Action taken (lab workaround): removed control-plane taint.
+  kubectl taint nodes --all node-role.kubernetes.io/control-plane-
+  node/silas-k8s-fz8k-cp untainted
+Note: not recommended for real clusters; better to label/schedule to a worker or use an explicit toleration.
+
+## Data write
+File was written on the control-plane node hostPath (not via kubectl exec inside pod):
+  sudo mkdir /mnt/data
+  sudo sh -c "echo 'Silas-CKA-2026' > /mnt/data/index.html"
+  cat /mnt/data/index.html
+  Silas-CKA-2026
+
+## Pod delete + recreate (same PVC)
+  kubectl delete pod storage-test -n storage-lab
+  pod "storage-test" deleted from storage-lab namespace
+  kubectl apply -f pod.yml -n storage-lab
+  pod/storage-test created
+
+## Proof (post-recreate)
+azureuser@silas-k8s-fz8k-cp:~$ kubectl get pod -n storage-lab -o wide
+NAME           READY   STATUS    RESTARTS   AGE     IP           NODE                NOMINATED NODE   READINESS GATES
+storage-test   1/1     Running   0          6m11s   10.244.0.5   silas-k8s-fz8k-cp   <none>           <none>
+
+azureuser@silas-k8s-fz8k-cp:~$ kubectl get pv,pvc -n storage-lab
+NAME                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                  STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+persistentvolume/data-pv   1Gi        RWO            Retain           Bound    storage-lab/data-pvc   manual         <unset>                          94m
+
+NAME                             STATUS   VOLUME    CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-pvc   Bound    data-pv   1Gi        RWO            manual         <unset>                 90m
+
+azureuser@silas-k8s-fz8k-cp:~$ kubectl exec -n storage-lab storage-test -- cat /usr/share/nginx/html/index.html
+Silas-CKA-2026
+
+azureuser@silas-k8s-fz8k-cp:~$ kubectl exec -n storage-lab storage-test -- ls -la /usr/share/nginx/html
+total 12
+drwxr-xr-x    2 root     root          4096 Dec 18 12:11 .
+drwxr-xr-x    3 root     root          4096 Dec  9 21:14 ..
+-rw-r--r--    1 root     root            15 Dec 18 13:09 index.html
+
+## Result
+PASS (with caveats): data persisted across pod deletion/recreation. PVC remained Bound to same PV.
+Caveats:
+- hostPath is node-local; persistence depended on pod being scheduled to the same node (silas-k8s-fz8k-cp).
+- Data was seeded on the node hostPath; stronger proof would also include a write via kubectl exec inside the pod.
+- Control-plane taint was removed to allow scheduling; this is a lab-only workaround.
