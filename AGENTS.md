@@ -48,12 +48,13 @@ the README status without an artifact from a real run. Every proof names the clu
 - Azure bills by the hour. No cluster left up overnight; `terraform destroy` the same day, verify with
   `az group exists --name silas-k8s-heug-rg`.
 - Before every `terraform apply`: `curl ifconfig.me` and match `allowed_ssh_cidr` in `terraform/terraform.tfvars`.
-- SSH only: `ssh -i ~/.ssh/k8s-homelab azureuser@<ip>`. Plain `ssh`/`scp` fails with `Permission denied (publickey)`.
+- SSH (Git Bash): `~` here is `/c/agentfolders/DevOps/repos`, **not** `/c/Users/smoko` — so `ssh -i ~/.ssh/k8s-homelab` fails. Use `ssh -i /c/Users/smoko/.ssh/k8s-homelab azureuser@<ip>` or plain `ssh azureuser@<ip>` (config now in both `%USERPROFILE%\.ssh\config` and `repos\.ssh\config`). `$env:USERPROFILE` is PowerShell-only. Full rules, Windows Terminal tabs, and docx/pdf→markdown: `docs/tooling.md`.
 - Use `az` via `export PATH="$PATH:/c/Program Files/Microsoft SDKs/Azure/CLI2/wbin"` in this shell.
 - `terraform.tfstate`, `.terraform/`, `terraform.tfvars` are gitignored — infra state stays local.
 
 ## Known gotchas (learned the hard way)
 
+- Terraform's `pathexpand("~/.ssh/...")` does **not** resolve to the user home on Windows in this repo — it expanded to `C:\agentfolders\DevOps\repos\.ssh\...` and `file()` failed. Keep an **absolute** `ssh_public_key_path` in `terraform/terraform.tfvars` (`C:/Users/smoko/.ssh/k8s-homelab.pub`).
 - Ubuntu 22.04 ships `etcd-client` 3.3, which cannot read a 3.7 snapshot. cloud-init installs etcdctl **and** etcdutl 3.7.0;
   `snapshot status`/`restore` moved to `etcdutl` in etcd 3.6+.
 - After an etcd restore the API can answer from the old process for ~10s. Wait for the etcd static pod to be
@@ -69,4 +70,5 @@ the README status without an artifact from a real run. Every proof names the clu
 - `scripts/etcd-backup.sh` / `etcd-restore.sh` — snapshot + restore drill.
 - `docs/proof/` — numbered evidence files, checklist in `docs/proof/README.md`.
 - `docs/build-log.md` — dated operator journal: did / learned / next.
+- `docs/tooling.md` — SSH key rules for Git Bash, Windows Terminal tabs, and docx/pdf → markdown workflow.
 - `README.md` — status banner must stay honest.

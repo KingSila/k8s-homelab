@@ -47,3 +47,10 @@ Keep this honest and specific. Employers read it to see how you think when somet
 - **Fixed:** Deleted and recreated the binding with `--serviceaccount=rbac-drill:trainee`, anchored to the impersonation string `system:serviceaccount:<namespace>:<name>`. Verified `subjects.name` before re-running `auth can-i`.
 - **Learned:** A RoleBinding is not validated against existing ServiceAccounts, so a wrong subject fails silently with `Forbidden`. A Role with no binding does nothing. Scope is the whole game: a namespaced Role only authorises its own namespace, and a `ClusterRole` is not cluster-wide access unless you bind it with a `ClusterRoleBinding`.
 - **Next:** PV/PVC (09), break/fix (10). NetworkPolicy (08) needs a Calico rebuild — Flannel does not enforce policy.
+
+### 2026-12-19 — rebuild `silas-k8s-vb2l` + imperative kubectl drill (practice, not proof)
+
+- **Did:** Terraform apply after fixing the Windows `pathexpand("~")` SSH-key bug; kubeadm init on v1.37.4, joined w1/w2, 3/3 `Ready`, all system pods Running. Then 30-min imperative drill: pod `nginx`, deployment `new-deployment` (2/2), ClusterIP `my-cs`, ConfigMap `myconfigmap`, Secrets `empty-secret`/`new-secret`, client-side YAML for pod + secret applied from file.
+- **Broke / learned:** `kubectl create deployment` requires `--image` (a Deployment is useless without a pod template image). `describe <name>` treats the name as a resource type — use `describe secret <name>`. `get all` does not list ConfigMaps/Secrets, so it cannot prove they are absent. `-ns secret` parses as `-n s`. `secret-sa-sample` was reported "created" but never appeared in `get secrets -A` — manifest namespace mismatch suspected, **not proven**. Service `my-cs` has no endpoints: selector/label mismatch (quiz Q4 unanswered).
+- **Quiz:** 3 of 4 answered passably; Q4 (Service endpoints) failed. By the coaching rule the drill does **not** count yet. No proof file — this was practice on a billable cluster.
+- **Next:** explain Service selector/endpoints, then destroy the lab the same day and verify the RG is gone.

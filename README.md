@@ -52,6 +52,12 @@ flowchart LR
 
 Prereqs: Azure CLI (`az login`), Terraform >= 1.6, SSH key, your public IP (`curl ifconfig.me`).
 
+Use Git Bash for the shell steps. `~/.ssh/config` in this environment sets `IdentityFile ~/.ssh/k8s-homelab`
+with `IdentitiesOnly yes`, so plain `ssh azureuser@<ip>` and `scp -r scripts azureuser@<ip>:~/` work —
+no `-i` needed. `$env:USERPROFILE` is PowerShell-only; in Git Bash it expands to `:USERPROFILE` and fails.
+Terraform's `pathexpand("~")` also misresolves on Windows, so `terraform.tfvars` uses an absolute
+`ssh_public_key_path` (`C:/Users/smoko/.ssh/k8s-homelab.pub`).
+
 ```bash
 cd terraform
 cp terraform.tfvars.example terraform.tfvars   # set allowed_ssh_cidr = "<your-ip>/32"
