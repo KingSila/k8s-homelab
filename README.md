@@ -2,9 +2,9 @@
 
 A disposable **3-node Kubernetes cluster on Azure** that I provision with Terraform, bootstrap with `kubeadm`, operate (etcd backup/restore, RBAC), then destroy the same day to control cost. The goal is hands-on cluster-admin/operator muscle — not a one-click demo.
 
-> **Status (honest):** Deployed and torn down on 2026-12-12. 3 nodes `Ready` on Kubernetes **v1.37.4** (kubeadm/containerd on Ubuntu 22.04, Flannel CNI). Rebuilt from scratch twice; destroyed same day.  
-> **Proven (evidence below):** cluster build, node join, healthy system pods, etcd snapshot + restore, RBAC.  
-> **Not claimed yet:** cluster upgrade, NetworkPolicy, storage (PV/PVC), break/fix. Nothing is marked done until its proof file exists.
+> **Status (honest):** Lab rebuilt on 2026-12-19 (`silas-k8s-vb2l`), 3 nodes `Ready` on Kubernetes **v1.37.4** (kubeadm/containerd 2.2.1 on Ubuntu 22.04, Flannel CNI), then destroyed the same day: 17/17 resources destroyed, resource group confirmed gone. Earlier rebuilds: 2026-12-12 (`silas-k8s-ruji`), 2026-12-18 (`silas-k8s-fz8k`).  
+> **Proven (evidence below):** cluster build, node join, healthy system pods, etcd snapshot + restore, RBAC, PV/PVC persistence (static hostPath, node-pinned — caveats in proof 09).  
+> **Not claimed yet:** cluster upgrade, NetworkPolicy, break/fix, StorageClass/dynamic provisioning. Nothing is marked done until its proof file exists.
 
 ## What this proves
 
