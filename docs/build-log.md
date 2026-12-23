@@ -54,3 +54,12 @@ Keep this honest and specific. Employers read it to see how you think when somet
 - **Broke / learned:** `kubectl create deployment` requires `--image` (a Deployment is useless without a pod template image). `describe <name>` treats the name as a resource type — use `describe secret <name>`. `get all` does not list ConfigMaps/Secrets, so it cannot prove they are absent. `-ns secret` parses as `-n s`. `secret-sa-sample` was reported "created" but never appeared in `get secrets -A` — manifest namespace mismatch suspected, **not proven**. Service `my-cs` had no endpoints because its `spec.selector` did not match pod labels (and `targetPort` 8000 did not match container port 80).
 - **Quiz:** 3 of 4 answered passably; Q4 initially failed, then restated correctly in a follow-up (selector vs labels, port mismatch, verification/fix). Drill counts as explained; no proof file — this was practice on a billable cluster.
 - **Next:** Block 2 Sec 9 theory (Services), then drill 10 prep matrix.
+
+### 2026-12-23 - rebuild `silas-k8s-3mim`, CNI pothole, drill 10 paused
+
+- **Did:** Installed Terraform v1.17.3 globally; fixed `.gitignore`; added stable SSH aliases (`k8s-cp` / `k8s-w1` / `k8s-w2`) via `scripts/update-ssh-config.ps1`; rebuilt `silas-k8s-3mim` on v1.37.4 and joined both workers.
+- **Broke:** All nodes stayed `NotReady` and CoreDNS stayed `Pending`; kubelet reported `NetworkPluginNotReady` / `cni plugin not initialized`. Flannel had not been applied to the fresh cluster.
+- **Fixed:** Applied `kube-flannel.yml`; Flannel pods moved through `Init:1/2` to `Running`, nodes became `Ready`, and CoreDNS was scheduled and Running. Checked why the init-script Flannel step was missed.
+- **Learned:** kubeadm does not install a CNI; control-plane static pods and host-networked kube-proxy run without one. CoreDNS was unschedulable because of the `not-ready:NoSchedule` taint. Worker `kubectl` fails with `localhost:8080` because `kubeadm join` does not copy `admin.conf`; run `kubectl` from the control plane.
+- **Drill 10:** Fault injected into namespace `drill10`, but paused before diagnosis; no proof file. Cluster destroyed same day: 17/17 resources, `az group exists --name silas-k8s-3mim-rg` = `false`.
+- **Next:** Rebuild on a fresh cluster, rerun drill 10, capture `docs/proof/10-breakfix.md`, then destroy same day.

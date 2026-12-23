@@ -35,7 +35,8 @@ the README status without an artifact from a real run. Every proof names the clu
 - **Done hands-on, no proof file yet:** full rebuild driven by Silas on 2026-12-12 (`silas-k8s-ruji-*`), all 3 nodes Ready v1.37.4. Cluster destroyed the same day (17/17 resources, RG confirmed gone, state empty).
 - **Latest drill (2026-12-18):** 09 storage completed on `silas-k8s-fz8k` (v1.37.4, Flannel). Proof committed (`37db354`). Cluster destroyed same day: `terraform destroy` 17/17 destroyed, `az group exists --name silas-k8s-fz8k-rg` = `false`.
 - **Latest session (2026-12-19):** rebuilt `silas-k8s-vb2l` (v1.37.4) after fixing the Windows `pathexpand("~")` SSH-key bug; 3 nodes Ready, all system pods Running. Ran a 30-min imperative kubectl drill (practice, **no proof file**): pod/deployment/ClusterIP service/ConfigMap/Secrets/dry-run YAML. Quiz failed Q4 (Service endpoints + selector/label mismatch), so the drill does **not** count. Destroyed same day: 17/17 resources, `az group exists --name silas-k8s-vb2l-rg` = `false`, state empty. Tooling fixed: absolute SSH key path, Git Bash SSH config, oh-my-posh + Caskaydia Nerd font, documented in `docs/tooling.md`.
-- **Next:** 10 break/fix (CNI-independent, runnable on Flannel). Rebuild takes ~10 minutes. Capture symptom/diagnosis/fix/prevention in `docs/proof/10-breakfix.md`, then destroy same day.
+- **Latest session (2026-12-23):** installed Terraform v1.17.3 globally; fixed `.gitignore` (removed accidental 260-file npm tree); added `scripts/update-ssh-config.ps1` for stable SSH aliases `k8s-cp` / `k8s-w1` / `k8s-w2`; rebuilt `silas-k8s-3mim` (v1.37.4). Hit the kubeadm CNI pothole: nodes NotReady and CoreDNS Pending because Flannel had not been applied; applied Flannel, then 3/3 Ready and all system pods Running. Worker `kubectl` `localhost:8080` explained: `kubeadm join` does not copy `admin.conf`. Drill 10 fault was injected into namespace `drill10` but paused before diagnosis; no proof file. Destroyed same day: 17/17 resources, `az group exists --name silas-k8s-3mim-rg` = `false`.
+- **Next:** 10 break/fix (CNI-independent, runnable on Flannel). Rebuild takes ~10 minutes. Rerun the fault injection on a fresh cluster, capture symptom/diagnosis/fix/prevention in `docs/proof/10-breakfix.md`, then destroy same day.
 - **Next session also:** review the fresh JobAgent report with Silas (`C:\agentfolders\DevOps\reports\jobagent_2026-12-12.json` + PDF). Result was thin: **no apply-now roles**, 3 bench — vCluster Labs 68 (EMEA, EUR 60–125k, 8 days old, Go gap), Collectly 66 (GMT-7…+4, $85–108k, GCP/Ansible gap), Netsurit 62 (SA, R110–120k/month, stale posting). **Filter hard: permanent/EOR or SA permanent only** (gate 0 in `JobAgent.md`); vCluster and Collectly are direct contracts, so they are not resignable offers as they stand.
 - **Financial constraint (hard):** sole income, two children in school, bond, car, no runway, medical aid via employer. No resignation except into permanent employment. Freelance gigs = buffer-building side income only.
 - **Pipeline as of 2026-12-20 (Gmail reconciled):** 3 live — SecuritEase (silent since 12-09; follow-up drafted, not sent), SANS (CV sent 12-17, awaiting reply), Alignerr (AI gig, silent). **Jibble rejected 12-19** (different candidate), BVNK rejected 12-08, RELX rejected 12-10, Begun gig declined 12-14, TELUS gig declined 12-10. New micro1 side-gig lead 12-14 (not applied). No interviews or offers. Tracker: `C:\agentfolders\DevOps\applications\Applications_Tracker.md`.
@@ -63,11 +64,13 @@ the README status without an artifact from a real run. Every proof names the clu
 - `sudo kubectl` reads `/root/.kube/config` and fails with `localhost:8080 connection refused`. kubeadm writes the
   user kubeconfig to `~/.kube/config`; use `sudo` for `kubeadm`/`crictl`, not `kubectl`.
 - Node `Ready` is a kubelet condition, not proof CNI works. Check `kubectl get pods -A | grep -v 'Running\|Completed'`.
+- `kubeadm join` does not copy `admin.conf` to workers. Plain `kubectl` on a worker fails with `localhost:8080 connection refused` because it has no `~/.kube/config`; run `kubectl` from the control plane (or copy a kubeconfig only for lab use).
 
 ## Map of the repo
 
 - `terraform/` — network, 3 VMs, NSG, cloud-init. `cloud-init/common.yaml.tftpl` installs k8s 1.37 + etcd 3.7 tooling.
 - `scripts/kubeadm-init.sh` — init, kubeconfig copy, Flannel, join command.
+- `scripts/update-ssh-config.ps1` — refreshes `k8s-cp` / `k8s-w1` / `k8s-w2` aliases from Terraform outputs.
 - `scripts/etcd-backup.sh` / `etcd-restore.sh` — snapshot + restore drill.
 - `docs/proof/` — numbered evidence files, checklist in `docs/proof/README.md`.
 - `docs/build-log.md` — dated operator journal: did / learned / next.

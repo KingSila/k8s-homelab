@@ -35,14 +35,21 @@ Config files created (both point at the one canonical key):
 - `C:\Users\smoko\.ssh\config` — Windows user profile (what `ssh.exe` reads on Windows)
 - `C:\agentfolders\DevOps\repos\.ssh\config` — the `~` this shell uses
 
-Both contain:
+Both keep a `Host *` default pointing at the canonical key and include a managed block for the lab aliases:
 
 ```
-Host *
-    IdentityFile /c/Users/smoko/.ssh/k8s-homelab
+ssh k8s-cp
+ssh k8s-w1
+ssh k8s-w2
 ```
 
-The first one also has `IdentitiesOnly yes` (safe here because this box has only one key).
+When Azure assigns new public IPs after a rebuild, refresh those aliases from the Terraform outputs:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/update-ssh-config.ps1
+```
+
+The Windows config also has `IdentitiesOnly yes` (safe here because this box has only one key).
 
 **Azure IP reuse:** if a rebuilt VM gets an IP that was used before, `ssh` can refuse with
 `Host key verification failed`. Fix it, don't fight it:
