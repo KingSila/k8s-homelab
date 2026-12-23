@@ -66,10 +66,13 @@ terraform apply
 ```
 
 Then (per `next_steps` output):
-1. `scp -r scripts azureuser@<control-plane-ip>:~/`
-2. On control plane: `sudo bash scripts/kubeadm-init.sh` (copy the printed join command)
-3. On each worker: `sudo <join command>`
-4. Verify: `kubectl get nodes -o wide` and `kubectl get pods -A`
+1. Refresh SSH aliases: `powershell -ExecutionPolicy Bypass -File scripts/update-ssh-config.ps1`
+2. `scp -r scripts k8s-cp:~/`
+3. On control plane: `ssh k8s-cp`, then `sudo bash scripts/kubeadm-init.sh` (copy the printed join command)
+4. On each worker: `ssh k8s-w1` / `ssh k8s-w2`, then `sudo <the join command>`
+5. Verify: `kubectl get nodes -o wide` and `kubectl get pods -A`
+
+The update script keeps stable aliases (`k8s-cp`, `k8s-w1`, and `k8s-w2`) even when Azure assigns new public IPs after a rebuild. It updates both Windows and Git Bash SSH configs while preserving the canonical key at `C:\Users\smoko\.ssh\k8s-homelab`.
 
 ## Operate (drills)
 
