@@ -63,3 +63,12 @@ Keep this honest and specific. Employers read it to see how you think when somet
 - **Learned:** kubeadm does not install a CNI; control-plane static pods and host-networked kube-proxy run without one. CoreDNS was unschedulable because of the `not-ready:NoSchedule` taint. Worker `kubectl` fails with `localhost:8080` because `kubeadm join` does not copy `admin.conf`; run `kubectl` from the control plane.
 - **Drill 10:** Fault injected into namespace `drill10`, but paused before diagnosis; no proof file. Cluster destroyed same day: 17/17 resources, `az group exists --name silas-k8s-3mim-rg` = `false`.
 - **Next:** Rebuild on a fresh cluster, rerun drill 10, capture `docs/proof/10-breakfix.md`, then destroy same day.
+
+### 2026-12-24 - drill 10 completed on `silas-k8s-fxv7`
+
+- **Did:** Rebuilt the 3-node v1.37.4 Flannel lab, verified 3/3 nodes Ready and system pods Running, then diagnosed a `drill10/checkout` Deployment with two Running but NotReady nginx pods. The readiness probe requested `/healthz`; nginx returned HTTP 404. Edited the existing Deployment in place to probe `/`, rolled out successfully, and verified both replicas Ready with two Service endpoints.
+- **Broke:** The initial hypothesis incorrectly attributed the failure to `Host Port: 0` and a missing host listener. Pod events and an in-container curl showed an HTTP 404, proving nginx was reachable on container port 80.
+- **Fixed:** Changed only the readiness probe path from `/healthz` to `/`; no namespace or workload deletion. `kubectl rollout status` succeeded; Deployment became 2/2 available and EndpointSlices listed both pod IPs.
+- **Learned:** `Running` means the process is alive; `Ready` means the readiness probe succeeds and the pod is eligible for Service traffic. `Host Port: 0` means no host-port mapping. A Service selector may match pods while their failed readiness probes keep them out of ready endpoints. Validate probe paths against the application and test them in CI/CD.
+- **Proof:** `docs/proof/10-breakfix.md`.
+- **Cleanup:** `terraform destroy` removed 17/17 resources; `az group exists --name silas-k8s-fxv7-rg` returned `false`; Terraform state listed no resources.
