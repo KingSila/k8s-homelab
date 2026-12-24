@@ -15,7 +15,7 @@ you do not want public, or kubeconfigs.
 - [x] `07-rbac.txt` — Role/RoleBinding and `kubectl auth can-i` result.
 - [ ] `08-networkpolicy.txt` — default-deny + allow rule, with a blocked and an allowed request.
 - [x] `09-storage.txt` — PV/PVC bound and mounted into a pod (hostPath, node-pinned; lab caveats noted).
-- [ ] `10-breakfix.md` — one real break/fix: symptom, diagnosis, fix, prevention.
+- [x] `10-breakfix.md` — readiness-probe break/fix: symptom, diagnosis, fix, prevention.
 
 ## Optional (strong for interviews)
 

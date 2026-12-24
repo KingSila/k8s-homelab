@@ -2,9 +2,9 @@
 
 A disposable **3-node Kubernetes cluster on Azure** that I provision with Terraform, bootstrap with `kubeadm`, operate (etcd backup/restore, RBAC), then destroy the same day to control cost. The goal is hands-on cluster-admin/operator muscle — not a one-click demo.
 
-> **Status (honest):** Lab rebuilt on 2026-12-19 (`silas-k8s-vb2l`), 3 nodes `Ready` on Kubernetes **v1.37.4** (kubeadm/containerd 2.2.1 on Ubuntu 22.04, Flannel CNI), then destroyed the same day: 17/17 resources destroyed, resource group confirmed gone. Earlier rebuilds: 2026-12-12 (`silas-k8s-ruji`), 2026-12-18 (`silas-k8s-fz8k`).  
-> **Proven (evidence below):** cluster build, node join, healthy system pods, etcd snapshot + restore, RBAC, PV/PVC persistence (static hostPath, node-pinned — caveats in proof 09).  
-> **Not claimed yet:** cluster upgrade, NetworkPolicy, break/fix, StorageClass/dynamic provisioning. Nothing is marked done until its proof file exists.
+> **Status (honest):** Lab rebuilt on 2026-12-24 (`silas-k8s-fxv7`), 3 nodes `Ready` on Kubernetes **v1.37.4** (kubeadm/containerd 2.2.1 on Ubuntu 22.04, Flannel CNI), then destroyed the same day: 17/17 resources destroyed, resource group confirmed gone. Earlier rebuilds: 2026-12-12 (`silas-k8s-ruji`), 2026-12-18 (`silas-k8s-fz8k`).  
+> **Proven (evidence below):** cluster build, node join, healthy system pods, etcd snapshot + restore, RBAC, PV/PVC persistence (static hostPath, node-pinned — caveats in proof 09), and a readiness-probe break/fix.  
+> **Not claimed yet:** cluster upgrade, NetworkPolicy, StorageClass/dynamic provisioning. Nothing is marked done until its proof file exists.
 
 ## What this proves
 
@@ -25,6 +25,8 @@ A disposable **3-node Kubernetes cluster on Azure** that I provision with Terraf
 | [`docs/proof/04-etcd-backup.txt`](docs/proof/04-etcd-backup.txt) | `etcdctl snapshot save` + `etcdutl snapshot status` |
 | [`docs/proof/05-etcd-restore.txt`](docs/proof/05-etcd-restore.txt) | Restore from snapshot and cluster healthy after restore |
 | [`docs/proof/07-rbac.txt`](docs/proof/07-rbac.txt) | Role/RoleBinding + `kubectl auth can-i` allow/deny |
+| [`docs/proof/09-storage.txt`](docs/proof/09-storage.txt) | PV/PVC persistence across pod recreation (hostPath caveats) |
+| [`docs/proof/10-breakfix.md`](docs/proof/10-breakfix.md) | Readiness probe diagnosis and in-place Deployment repair |
 
 Full checklist: [`docs/proof/README.md`](docs/proof/README.md). Build notes: [`docs/build-log.md`](docs/build-log.md).
 
@@ -84,7 +86,7 @@ sudo bash scripts/etcd-backup.sh
 sudo bash scripts/etcd-restore.sh /var/backups/etcd/<snapshot>.db
 ```
 
-Planned next drills (not yet proven): storage PV/PVC, break/fix troubleshooting, NetworkPolicy (requires Calico; Flannel does not enforce NetworkPolicy), and cluster upgrade.
+Planned next drills (not yet proven): NetworkPolicy (requires Calico; Flannel does not enforce NetworkPolicy), StorageClass/dynamic provisioning, and cluster upgrade.
 
 ## Cost and cleanup
 
