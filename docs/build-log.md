@@ -70,7 +70,7 @@ Keep this honest and specific. Employers read it to see how you think when somet
 - **Broke:** Service selector/Pod label mismatch; no workload or namespace deletion was used.
 - **Learned:** `port` belongs to the Service and `targetPort` belongs to the selected Pod/container. `Running` with a Pod IP does not guarantee Service eligibility: a Pod can be excluded because of failed readiness or because no Service selector matches its labels. A ClusterIP test from the control plane proves in-cluster routing, not external access.
 - **Proof:** `docs/proof/11-service-no-endpoints.txt`.
-- **Next:** Destroy the Azure lab the same day, verify the resource group is absent and Terraform state is empty.
+- **Cleanup:** Destroyed the Azure lab the same day: 17/17 resources removed, `az group exists --name silas-k8s-ryxy-rg` returned `false`, and Terraform state was empty.
 
 ### 2026-12-24 - drill 10 completed on `silas-k8s-fxv7`
 
