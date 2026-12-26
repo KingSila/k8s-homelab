@@ -45,8 +45,8 @@ ssh k8s-w2
 
 When Azure assigns new public IPs after a rebuild, refresh those aliases from the Terraform outputs:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/update-ssh-config.ps1
+```bash
+./scripts/update-ssh-config.sh
 ```
 
 The Windows config also has `IdentitiesOnly yes` (safe here because this box has only one key).

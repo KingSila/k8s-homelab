@@ -64,6 +64,14 @@ Keep this honest and specific. Employers read it to see how you think when somet
 - **Drill 10:** Fault injected into namespace `drill10`, but paused before diagnosis; no proof file. Cluster destroyed same day: 17/17 resources, `az group exists --name silas-k8s-3mim-rg` = `false`.
 - **Next:** Rebuild on a fresh cluster, rerun drill 10, capture `docs/proof/10-breakfix.md`, then destroy same day.
 
+### 2026-12-26 - Service no-endpoints drill completed on `silas-k8s-ryxy`
+
+- **Did:** Deliberately broke the `drill-service/my-nginx` ClusterIP Service by changing its selector from `run=my-nginx` to `run=my-nginx1`. The two nginx Pods remained `1/1 Running` and the Deployment remained `2/2`, but the Service had no endpoints. Compared the Service selector with Pod labels, restored `run=my-nginx` in place, and verified two EndpointSlice addresses plus successful curl through the ClusterIP.
+- **Broke:** Service selector/Pod label mismatch; no workload or namespace deletion was used.
+- **Learned:** `port` belongs to the Service and `targetPort` belongs to the selected Pod/container. `Running` with a Pod IP does not guarantee Service eligibility: a Pod can be excluded because of failed readiness or because no Service selector matches its labels. A ClusterIP test from the control plane proves in-cluster routing, not external access.
+- **Proof:** `docs/proof/11-service-no-endpoints.txt`.
+- **Next:** Destroy the Azure lab the same day, verify the resource group is absent and Terraform state is empty.
+
 ### 2026-12-24 - drill 10 completed on `silas-k8s-fxv7`
 
 - **Did:** Rebuilt the 3-node v1.37.4 Flannel lab, verified 3/3 nodes Ready and system pods Running, then diagnosed a `drill10/checkout` Deployment with two Running but NotReady nginx pods. The readiness probe requested `/healthz`; nginx returned HTTP 404. Edited the existing Deployment in place to probe `/`, rolled out successfully, and verified both replicas Ready with two Service endpoints.

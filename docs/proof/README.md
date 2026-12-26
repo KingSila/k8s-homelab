@@ -16,6 +16,7 @@ you do not want public, or kubeconfigs.
 - [ ] `08-networkpolicy.txt` — default-deny + allow rule, with a blocked and an allowed request.
 - [x] `09-storage.txt` — PV/PVC bound and mounted into a pod (hostPath, node-pinned; lab caveats noted).
 - [x] `10-breakfix.md` — readiness-probe break/fix: symptom, diagnosis, fix, prevention.
+- [x] `11-service-no-endpoints.txt` — Service selector/Pod label mismatch: no endpoints, diagnosis, in-place fix, EndpointSlice and traffic verification.
 
 ## Optional (strong for interviews)
 

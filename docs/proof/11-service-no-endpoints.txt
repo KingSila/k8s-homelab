@@ -1,0 +1,179 @@
+# 11 - Service with no endpoints: selector/label mismatch
+# Date: 2026-12-26
+# Cluster: silas-k8s-ryxy (3-node kubeadm on Azure, v1.37.4, Flannel)
+# Operator: Silas (commands run manually; proof captured from the live session)
+
+## Objective
+
+Diagnose and repair a ClusterIP Service with no ready endpoints without deleting
+or recreating the namespace or Deployment.
+
+## Workload state during the fault
+
+The Deployment and its two Pods were healthy and Ready, while the Service had
+no endpoints:
+
+```text
+$ kubectl get all -n drill-service
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/my-nginx-6c5f9d97c5-8tf59   1/1     Running   0          104m
+pod/my-nginx-6c5f9d97c5-cwtrh   1/1     Running   0          104m
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+service/my-nginx   ClusterIP   10.108.51.40   <none>        80/TCP    100m
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/my-nginx   2/2     2            2           104m
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/my-nginx-6c5f9d97c5   2         2           2       104m
+```
+
+## Diagnosis
+
+The Service selector did not match the labels on either Pod:
+
+```text
+$ kubectl describe svc my-nginx -n drill-service
+Name:                     my-nginx
+Namespace:                drill-service
+Labels:                   run=my-nginx
+Annotations:              <none>
+Selector:                 run=my-nginx1
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.108.51.40
+IPs:                      10.108.51.40
+Port:                     <unset>  80/TCP
+TargetPort:               80/TCP
+Endpoints:
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+```
+
+The Pod labels confirmed the mismatch:
+
+```text
+$ kubectl get pods -n drill-service --show-labels
+NAME                        READY   STATUS    RESTARTS   AGE    LABELS
+my-nginx-6c5f9d97c5-8tf59   1/1     Running   0          106m   pod-template-hash=6c5f9d97c5,run=my-nginx
+my-nginx-6c5f9d97c5-cwtrh   1/1     Running   0          106m   pod-template-hash=6c5f9d97c5,run=my-nginx
+```
+
+### Root cause
+
+The Service selected `run=my-nginx1`, but both Pods were labelled
+`run=my-nginx`. The Pods were Running and Ready, but no Pod matched the Service
+selector, so Kubernetes published no Service endpoints.
+
+## Fix
+
+The existing Service was edited in place:
+
+```text
+$ kubectl edit svc my-nginx -n drill-service
+service/my-nginx edited
+```
+
+The selector was changed from `run=my-nginx1` to `run=my-nginx`.
+
+## Verification
+
+The corrected Service immediately had two endpoints:
+
+```text
+$ kubectl describe svc my-nginx -n drill-service
+Name:                     my-nginx
+Namespace:                drill-service
+Labels:                   run=my-nginx
+Annotations:              <none>
+Selector:                 run=my-nginx
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.108.51.40
+IPs:                      10.108.51.40
+Port:                     <unset>  80/TCP
+TargetPort:               80/TCP
+Endpoints:                10.244.1.2:80,10.244.2.4:80
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+```
+
+The EndpointSlice also listed both selected Pod addresses:
+
+```text
+$ kubectl get endpointslices -l kubernetes.io/service-name=my-nginx -n drill-service
+NAME             ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+my-nginx-dt8d8   IPv4          80      10.244.1.2,10.244.2.4   104m
+```
+
+The Deployment remained healthy:
+
+```text
+$ kubectl get all -n drill-service
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/my-nginx-6c5f9d97c5-8tf59   1/1     Running   0          108m
+pod/my-nginx-6c5f9d97c5-cwtrh   1/1     Running   0          108m
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+service/my-nginx   ClusterIP   10.108.51.40   <none>        80/TCP    103m
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/my-nginx   2/2     2            2           108m
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/my-nginx-6c5f9d97c5   2         2           2       108m
+```
+
+Traffic through the Service ClusterIP succeeded from inside the cluster:
+
+```text
+$ curl 10.108.51.40:80
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy,
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation, please visit
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with our community, please visit
+<a href="https://www.nginx.com/">nginx.com</a>.<br/>
+For enterprise grade support, visit
+<a href="https://www.f5.com/go/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+```
+
+## What this demonstrated
+
+- A Service selector must exactly match the labels on the intended Pods.
+- `port` is the port exposed by the Service; `targetPort` is the port on the
+  selected Pod/container.
+- A Pod can be Running and have a Pod IP but still be absent from ready Service
+  endpoints if its readiness probe fails or if its labels do not match the
+  Service selector.
+- A ClusterIP is internal to the cluster. Curling it from the control-plane
+  node proved that the Service was reachable from inside the cluster and routed
+  traffic to a selected ready Pod; it did not prove external access.
+
+## Result
+
+PASS. The Service selector/label mismatch was deliberately diagnosed and fixed
+in place. EndpointSlices and an in-cluster curl verified successful routing.

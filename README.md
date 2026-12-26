@@ -68,7 +68,7 @@ terraform apply
 ```
 
 Then (per `next_steps` output):
-1. Refresh SSH aliases: `powershell -ExecutionPolicy Bypass -File scripts/update-ssh-config.ps1`
+1. Refresh SSH aliases: `./scripts/update-ssh-config.sh`
 2. `scp -r scripts k8s-cp:~/`
 3. On control plane: `ssh k8s-cp`, then `sudo bash scripts/kubeadm-init.sh` (copy the printed join command)
 4. On each worker: `ssh k8s-w1` / `ssh k8s-w2`, then `sudo <the join command>`
